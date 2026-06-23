@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消費税計算機</title>
+
+<style>
+body{
+    font-family:sans-serif;
+    max-width:500px;
+    margin:30px auto;
+    padding:20px;
+}
+
+input{
+    width:100%;
+    font-size:24px;
+    padding:10px;
+    margin-bottom:20px;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    margin-bottom:10px;
+    font-size:20px;
+}
+
+.result{
+    margin-top:20px;
+    font-size:24px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>消費税計算機</h1>
+
+<input type="number" id="amount" placeholder="金額を入力">
+
+<button onclick="taxExcluded()">
+税込 → 税抜
+</button>
+
+<button onclick="taxIncluded()">
+税抜 → 税込
+</button>
+
+<div class="result" id="result"></div>
+
+<script>
+
+function taxExcluded(){
+    let amount = Number(document.getElementById("amount").value);
+
+    let base = Math.floor(amount / 1.1);
+    let tax = amount - base;
+
+    document.getElementById("result").innerHTML =
+        "税抜: " + base.toLocaleString() +
+        "円<br>消費税: " +
+        tax.toLocaleString() + "円";
+}
+
+function taxIncluded(){
+    let amount = Number(document.getElementById("amount").value);
+
+    let total = Math.floor(amount * 1.1);
+    let tax = total - amount;
+
+    document.getElementById("result").innerHTML =
+        "税込: " + total.toLocaleString() +
+        "円<br>消費税: " +
+        tax.toLocaleString() + "円";
+}
+
+</script>
+
+</body>
+</html>
