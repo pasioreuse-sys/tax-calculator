@@ -2,34 +2,122 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>消費税計算機</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>消費税計算機 GPT v2</title>
 <style>
-body{font-family:sans-serif;max-width:500px;margin:30px auto;padding:20px;}
-input{width:100%;font-size:24px;padding:10px;margin-bottom:10px;box-sizing:border-box;}
-button{width:100%;padding:15px;margin:10px 0;font-size:20px;}
-.total,.result{margin-top:20px;font-size:24px;font-weight:bold;}
+body {
+    font-family: sans-serif;
+    max-width: 500px;
+    margin: 20px auto;
+    padding: 15px;
+    background: #f9f9f9;
+}
+h1 {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+input {
+    width: 100%;
+    font-size: 22px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+.button-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+button {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    font-size: 20px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.btn-inner {
+    background: #4CAF50;
+    color: white;
+}
+.btn-outer {
+    background: #2196F3;
+    color: white;
+}
+.btn-reset {
+    background: #f44336;
+    color: white;
+    margin-top: 20px;
+}
+.total {
+    margin-top: 15px;
+    font-size: 20px;
+    font-weight: bold;
+}
+.result-box {
+    margin-top: 25px;
+    padding: 20px;
+    background: white;
+    border: 2px solid #333;
+    border-radius: 10px;
+    font-size: 20px;
+    line-height: 1.8;
+}
+.result-inner {
+    background: #e9f7ec;
+    border-color: #4CAF50;
+}
+.result-outer {
+    background: #e8f3ff;
+    border-color: #2196F3;
+}
+.calc-type {
+    font-weight: bold;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #aaa;
+}
+.result-box div {
+    margin: 8px 0;
+}
+.label {
+    font-weight: bold;
+}
 </style>
 </head>
 <body>
 
 <h1>消費税計算機</h1>
 
-<input type="number" class="amount" placeholder="金額1" oninput="calcTotal()">
-<input type="number" class="amount" placeholder="金額2" oninput="calcTotal()">
-<input type="number" class="amount" placeholder="金額3" oninput="calcTotal()">
-<input type="number" class="amount" placeholder="金額4" oninput="calcTotal()">
-<input type="number" class="amount" placeholder="金額5" oninput="calcTotal()">
+<input type="number" class="amount" placeholder="金額1" min="0" oninput="calcTotal()">
+<input type="number" class="amount" placeholder="金額2" min="0" oninput="calcTotal()">
+<input type="number" class="amount" placeholder="金額3" min="0" oninput="calcTotal()">
+<input type="number" class="amount" placeholder="金額4" min="0" oninput="calcTotal()">
+<input type="number" class="amount" placeholder="金額5" min="0" oninput="calcTotal()">
 
-<div class="total" id="total">合計: 0円</div>
+<div class="total" id="total">入力合計: 0円</div>
 
-<button onclick="taxExcluded()">税込 → 税抜</button>
-<button onclick="taxIncluded()">税抜 → 税込</button>
+<div class="button-row">
+    <button class="btn-inner" onclick="calcInnerTax()">内税</button>
+    <button class="btn-outer" onclick="calcOuterTax()">外税</button>
+</div>
 
-<div class="result" id="result"></div>
+<div class="result-box" id="result" style="display:none;">
+    <div class="calc-type" id="calc-type"></div>
+    <div><span class="label">① 税抜金額小計:</span> <span id="tax-excluded"></span></div>
+    <div><span class="label">② 消費税:</span> <span id="tax"></span></div>
+    <div><span class="label">③ 合計（税込）:</span> <span id="tax-included"></span></div>
+</div>
+
+<button class="btn-reset" onclick="resetAll()">リセット</button>
 
 <script>
-function getTotal(){
+function getTotal() {
     let inputs = document.querySelectorAll(".amount");
     let total = 0;
 
@@ -40,30 +128,68 @@ function getTotal(){
     return total;
 }
 
-function calcTotal(){
+function calcTotal() {
     let total = getTotal();
     document.getElementById("total").innerHTML =
-        "合計: " + total.toLocaleString() + "円";
+        "入力合計: " + total.toLocaleString() + "円";
 }
 
-function taxExcluded(){
-    let total = getTotal();
-    let base = Math.floor(total / 1.1);
-    let tax = total - base;
+function calcInnerTax() {
+    let taxIncluded = getTotal();
 
-    document.getElementById("result").innerHTML =
-        "税抜: " + base.toLocaleString() +
-        "円<br>消費税: " + tax.toLocaleString() + "円";
+    let tax = Math.floor(taxIncluded * 10 / 110);
+    let taxExcluded = taxIncluded - tax;
+
+    showResult("計算方法：内税（税込入力）", taxExcluded, tax, taxIncluded, "inner");
 }
 
-function taxIncluded(){
-    let total = getTotal();
-    let included = Math.floor(total * 1.1);
-    let tax = included - total;
+function calcOuterTax() {
+    let taxExcluded = getTotal();
 
-    document.getElementById("result").innerHTML =
-        "税込: " + included.toLocaleString() +
-        "円<br>消費税: " + tax.toLocaleString() + "円";
+    let tax = Math.floor(taxExcluded * 10 / 100);
+    let taxIncluded = taxExcluded + tax;
+
+    showResult("計算方法：外税（税抜入力）", taxExcluded, tax, taxIncluded, "outer");
+}
+
+function showResult(calcType, taxExcluded, tax, taxIncluded, type) {
+    let result = document.getElementById("result");
+
+    document.getElementById("calc-type").innerHTML = calcType;
+    document.getElementById("tax-excluded").innerHTML =
+        taxExcluded.toLocaleString() + "円";
+    document.getElementById("tax").innerHTML =
+        tax.toLocaleString() + "円";
+    document.getElementById("tax-included").innerHTML =
+        taxIncluded.toLocaleString() + "円";
+
+    result.classList.remove("result-inner", "result-outer");
+
+    if (type === "inner") {
+        result.classList.add("result-inner");
+    } else {
+        result.classList.add("result-outer");
+    }
+
+    result.style.display = "block";
+}
+
+function resetAll() {
+    let inputs = document.querySelectorAll(".amount");
+    inputs.forEach(input => {
+        input.value = "";
+    });
+
+    let result = document.getElementById("result");
+
+    document.getElementById("total").innerHTML = "入力合計: 0円";
+    document.getElementById("calc-type").innerHTML = "";
+    document.getElementById("tax-excluded").innerHTML = "";
+    document.getElementById("tax").innerHTML = "";
+    document.getElementById("tax-included").innerHTML = "";
+
+    result.classList.remove("result-inner", "result-outer");
+    result.style.display = "none";
 }
 </script>
 
